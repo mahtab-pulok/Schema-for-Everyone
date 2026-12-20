@@ -1,1 +1,1 @@
-# Schema-for-Everyone-
+# Schema-for-Everyone
