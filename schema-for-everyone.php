@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Schema for Everyone
  * Description: A complete JSON-LD schema manager for WordPress. Add multiple schemas to any page, post, product, category or archive from one popup, auto-fill fields from page data, set Global Schemas with Display Conditions, and validate the generated code before it goes live.
- * Version: 1.66.4
+ * Version: 1.67.2
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: Mahtab Pulok
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SFE_VERSION', '1.66.4' );
+define( 'SFE_VERSION', '1.67.2' );
 define( 'SFE_FILE', __FILE__ );
 define( 'SFE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SFE_URL', plugin_dir_url( __FILE__ ) );
