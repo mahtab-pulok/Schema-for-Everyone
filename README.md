@@ -2,7 +2,7 @@
 
 **A complete JSON-LD schema manager for WordPress.** Add multiple schemas to any page, post, product, category or archive from one popup, auto-fill the fields from page data, set Global Schemas with Display Conditions, and validate the generated code before it goes live.
 
-**Version:** 1.66.4 | **Requires:** WordPress 5.8+ and PHP 7.4+ | **License:** GPL-2.0-or-later | **Author:** Mahtab Pulok
+**Version:** 1.67.11 | **Requires:** WordPress 5.8+ and PHP 7.4+ | **License:** GPL-2.0-or-later | **Author:** Mahtab Pulok
 
 ---
 
@@ -29,8 +29,11 @@ Most schema plugins make you choose one schema per page, or hide the generated c
   - **Elementor**: Page Settings > Schema for Everyone
   - The same screen is used on category, tag and author edit pages.
 
-### Built-in schema types
-Article (Article, Blog Post, News Article), Product, Product Group, EDD Product, FAQPage, HowTo, Review, QAPage, SoftwareApplication, VideoObject, Podcast Episode, Event, Recipe, Service, Music, Book, Job Posting, Course, Movie, Dataset, FactCheck, Person, Person or Organization, LocalBusiness, ItemList, Carousel, BreadcrumbList, SiteNavigationElement, CollectionPage, WebSite, plus **Custom Schema** where you paste your own JSON-LD.
+### Built-in schema types (32)
+Article (Article, Blog Post, News Article), Product, Product Group, EDD Product, QAPage, Podcast Episode, CollectionPage, WebSite, AboutPage, ContactPage, FAQPage, HowTo, Review, SoftwareApplication, VideoObject, Event, Recipe, Service, Music, Book, Job Posting, Course, LocalBusiness, ItemList, BreadcrumbList, SiteNavigationElement, FactCheck, Movie, Carousel, Dataset, Person, Person or Organization, plus **Custom Schema** where you paste your own JSON-LD.
+
+### AboutPage and ContactPage
+Choose your About page and your Contact page in **Settings > Defaults** (About Page / Contact Page). The chosen page gets the AboutPage or ContactPage schema with its name, description and image. Both are a kind of WebPage, so they replace the normal WebPage node of that page instead of adding a second one.
 
 ### Auto-filled fields and variables
 Type a variable in any field and it is replaced with real page data when the page loads.
@@ -69,10 +72,13 @@ Save your Custom JSON-LD under a name and reuse it from the Schema Generator on 
 ### Advanced Editor
 In any schema form, switch to the **Advanced Editor** to see every property as a tree. Add, duplicate or delete properties and property groups, for example an extra property the standard form does not have. In a Global Schema the editor starts from a sample page and turns page values back into variables.
 
+### Local business
+Fill in the **Local SEO** tab once (business type, address, opening hours in 12 or 24 hour format). These are the defaults of the LocalBusiness schema, in both the Standard and the Advanced editor.
+
 ### WooCommerce, EDD and bbPress
-- WooCommerce price, SKU, currency and rating are filled in for products. Variable products and product reviews are supported.
+- WooCommerce price, SKU, currency and rating are filled in for products. Variable products and product reviews are supported, and Product Group is available for variable products.
 - Easy Digital Downloads products have their own type.
-- bbPress topics can be output as QAPage.
+- bbPress topics can be output as QAPage, with the replies of the topic as answers.
 
 ### Import / Export / Reset
 Back up the plugin's data to a `.json` file, move it to another site, or return the plugin to a fresh-install state. Posts, terms and authors are matched by slug on import.
@@ -90,18 +96,26 @@ Back up the plugin's data to a `.json` file, move it to another site, or return 
 
 ## Installation
 
-1. Download the latest `schema-for-everyone-v<version>.zip` from the **Releases** page.
+1. Download the latest `schema-for-everyone-v<version>.zip` from the Releases page: https://github.com/mahtab-pulok/Schema-for-Everyone/releases
 2. In WordPress go to **Plugins > Add New > Upload Plugin**, choose the zip and click **Install Now**.
 3. Click **Activate**.
 4. Open **Settings > Schema for Everyone** to set the defaults, the Organization and WebSite details, and the archive schemas.
 
 Or upload the `schema-for-everyone` folder to `wp-content/plugins/` by FTP and activate it from the Plugins screen.
 
+To work from the source instead:
+
+```
+git clone https://github.com/mahtab-pulok/Schema-for-Everyone.git
+```
+
+Copy the plugin folder (the one that contains `schema-for-everyone.php`) into `wp-content/plugins/`.
+
 ---
 
 ## Quick start
 
-1. **Settings > Schema for Everyone > Defaults**: choose the default schema type for each post type. New and untouched content gets it automatically.
+1. **Settings > Schema for Everyone > Defaults**: choose the default schema type for each post type, and pick your About and Contact pages. New and untouched content gets the defaults automatically.
 2. **Organization** and **WebSite** tabs: fill in your site details once; they are shared by every page.
 3. Edit any page or post and open the **Schema for Everyone** panel. Click **Schema Generator**, pick a type, check the auto-filled fields and click **Save for this Post**.
 4. Open the **Code Validation** tab to copy the JSON-LD or test it with Google's Rich Results Test.
@@ -126,8 +140,8 @@ Or upload the `schema-for-everyone` folder to `wp-content/plugins/` by FTP and a
 
 - **Cache:** schema is part of the page HTML. If you use a cache plugin or a CDN, purge the cache after you change any schema or setting.
 - **Other SEO plugins:** if another SEO plugin also outputs schema, turn its schema output off. Schema Conflict Handle removes same-type duplicates, but one source per type is always cleaner.
-- **Valid is not the same as a rich result.** Test important pages with the [Rich Results Test](https://search.google.com/test/rich-results). Markup must match what visitors can see on the page. Google shows FAQ rich results only for a limited set of sites and no longer shows HowTo rich results, but the markup is still valid.
-- **Uninstall:** deleting the plugin keeps your saved data by default. For a clean removal, tick *Delete all plugin data when the plugin is deleted* in Import/Export before you delete it.
+- **Valid is not the same as a rich result.** Test important pages with the Rich Results Test (https://search.google.com/test/rich-results). Markup must match what visitors can see on the page. Google shows FAQ rich results only for a limited set of sites and no longer shows HowTo rich results, but the markup is still valid.
+- **Uninstall:** deleting the plugin keeps your saved data by default. For a clean removal, tick "Delete all plugin data when the plugin is deleted" in Import/Export before you delete it.
 - **Required data:** a schema without the data it needs is left out. For example an Event needs a name, a start date and a location; a Recipe needs a name and at least one ingredient or step; a FAQPage needs at least one complete question and answer.
 
 ---
@@ -181,8 +195,8 @@ Namespace `sfe/v1`. The editor screens use these routes, and they follow WordPre
 
 | Route | Use |
 |---|---|
-| `/(post\|term\|user\|archive)/<id>` | Read and save the schemas of one object |
-| `/(post\|term\|user\|archive)/<id>/global` | Global Schemas switched on or off for that object |
+| `/<kind>/<id>` | Read and save the schemas of one object. `<kind>` is `post`, `term`, `user` or `archive` |
+| `/<kind>/<id>/globals` | Global Schemas switched on or off for that object |
 | `/global` | Global Schemas |
 | `/ctemplates` and `/ctemplates/<id>` | Custom Schema Templates |
 | `/lookup` | Lookup used by the Display Conditions |
@@ -212,3 +226,6 @@ schema-for-everyone/
 ## License
 
 GPL-2.0-or-later. See the plugin header for details.
+
+Repository: https://github.com/mahtab-pulok/Schema-for-Everyone
+Issues and bug reports: https://github.com/mahtab-pulok/Schema-for-Everyone/issues
